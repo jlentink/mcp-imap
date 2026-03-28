@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>MCP IMAP Config</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+    h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; }
+    h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
+    .subtitle { color: #666; font-size: 0.9rem; margin-bottom: 28px; }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .account-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .account-name { font-size: 1.05rem; font-weight: 600; }
+    .account-meta { font-size: 0.85rem; color: #888; margin-top: 2px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+    .btn-secondary:hover:not(:disabled) { background: #e9eaec; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .btn-success:hover:not(:disabled) { background: #dcfce7; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid.three { grid-template-columns: 2fr 1fr 1fr; }
+    .form-full { grid-column: 1 / -1; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.82rem; font-weight: 500; color: #374151; }
+    input[type="text"], input[type="number"], input[type="password"], input[type="email"] {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #1a1a2e;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+    }
+    .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #4f46e5; }
+    .checkbox-group label { font-size: 0.9rem; cursor: pointer; font-weight: 400; }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 20px 0;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .alert-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .alert-info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-blue   { background: #eff6ff; color: #2563eb; }
+    .badge-green  { background: #f0fdf4; color: #16a34a; }
+    .badge-gray   { background: #f3f4f6; color: #6b7280; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: #9ca3af;
+    }
+    .empty-state p { margin-bottom: 16px; font-size: 1rem; }
+
+    @media (max-width: 600px) {
+      .form-grid, .form-grid.three { grid-template-columns: 1fr; }
+      .form-full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    const DEFAULT_ACCOUNT = {
+      name: "",
+      imap: { host: "", port: 993, username: "", password: "", tls: true },
+      smtp: { host: "", port: 587, username: "", password: "", tls: false, starttls: true },
+      archive_folder: "Archive",
+    };
+
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    // ─── Alert Component ───────────────────────────────────────────────────────
+    function Alert({ type, message, onClose }) {
+      if (!message) return null;
+      return (
+        <div className={`alert alert-${type}`}>
+          <span style={{ flex: 1 }}>{message}</span>
+          {onClose && (
+            <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1, color: "inherit", opacity: 0.7 }}>×</button>
+          )}
+        </div>
+      );
+    }
+
+    // ─── Account Form ──────────────────────────────────────────────────────────
+    function AccountForm({ initial, onSave, onCancel }) {
+      const [acc, setAcc] = useState(deepClone(initial || DEFAULT_ACCOUNT));
+      const [testStatus, setTestStatus] = useState(null); // {type, message}
+      const [testing, setTesting] = useState(false);
+
+      const set = (path, value) => {
+        setAcc(prev => {
+          const next = deepClone(prev);
+          const parts = path.split(".");
+          let cur = next;
+          for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+          cur[parts[parts.length - 1]] = value;
+          return next;
+        });
+      };
+
+      const handleTest = async () => {
+        setTesting(true);
+        setTestStatus(null);
+        try {
+          const res = await fetch("/api/test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ account: acc }),
+          });
+          const data = await res.json();
+          if (data.success === "true") {
+            setTestStatus({ type: "success", message: data.message });
+          } else {
+            setTestStatus({ type: "error", message: data.error || "Test failed" });
+          }
+        } catch (e) {
+          setTestStatus({ type: "error", message: `Request failed: ${e.message}` });
+        } finally {
+          setTesting(false);
+        }
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!acc.name) return alert("Account name is required");
+        if (!acc.imap.host) return alert("IMAP host is required");
+        if (!acc.imap.username) return alert("IMAP username is required");
+        onSave(acc);
+      };
+
+      return (
+        <form onSubmit={handleSubmit}>
+          <div className="form-grid">
+            <div className="form-group form-full">
+              <label>Account Name *</label>
+              <input type="text" value={acc.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Personal Gmail" required />
+            </div>
+            <div className="form-group form-full">
+              <label>Archive Folder</label>
+              <input type="text" value={acc.archive_folder} onChange={e => set("archive_folder", e.target.value)} placeholder="Archive" />
+            </div>
+          </div>
+
+          <hr className="section-divider" />
+          <h3>IMAP Settings</h3>
+          <div className="form-grid three">
+            <div className="form-group">
+              <label>IMAP Host *</label>
+              <input type="text" value={acc.imap.host} onChange={e => set("imap.host", e.target.value)} placeholder="imap.gmail.com" required />
+            </div>
+            <div className="form-group">
+              <label>Port</label>
+              <input type="number" value={acc.imap.port} onChange={e => set("imap.port", parseInt(e.target.value) || 993)} min={1} max={65535} />
+            </div>
+            <div className="form-group" style={{ justifyContent: "flex-end" }}>
+              <div className="checkbox-group">
+                <input type="checkbox" id="imap-tls" checked={acc.imap.tls} onChange={e => set("imap.tls", e.target.checked)} />
+                <label htmlFor="imap-tls">TLS (port 993)</label>
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Username *</label>
+              <input type="email" value={acc.imap.username} onChange={e => set("imap.username", e.target.value)} placeholder="you@example.com" required />
+            </div>
+            <div className="form-group" style={{ gridColumn: "span 2" }}>
+              <label>Password</label>
+              <input type="password" value={acc.imap.password} onChange={e => set("imap.password", e.target.value)} placeholder="Password or app password" />
+            </div>
+          </div>
+
+          <hr className="section-divider" />
+          <h3>SMTP Settings</h3>
+          <div className="form-grid three">
+            <div className="form-group">
+              <label>SMTP Host</label>
+              <input type="text" value={acc.smtp.host} onChange={e => set("smtp.host", e.target.value)} placeholder="smtp.gmail.com" />
+            </div>
+            <div className="form-group">
+              <label>Port</label>
+              <input type="number" value={acc.smtp.port} onChange={e => set("smtp.port", parseInt(e.target.value) || 587)} min={1} max={65535} />
+            </div>
+            <div className="form-group" style={{ justifyContent: "flex-end" }}>
+              <div className="checkbox-group">
+                <input type="checkbox" id="smtp-tls" checked={acc.smtp.tls} onChange={e => set("smtp.tls", e.target.checked)} />
+                <label htmlFor="smtp-tls">Implicit TLS (port 465)</label>
+              </div>
+              <div className="checkbox-group">
+                <input type="checkbox" id="smtp-starttls" checked={acc.smtp.starttls} onChange={e => set("smtp.starttls", e.target.checked)} />
+                <label htmlFor="smtp-starttls">STARTTLS (port 587)</label>
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Username</label>
+              <input type="email" value={acc.smtp.username} onChange={e => set("smtp.username", e.target.value)} placeholder="you@example.com" />
+              <span style={{ fontSize: "0.78rem", color: "#9ca3af" }}>Leave blank to use IMAP username</span>
+            </div>
+            <div className="form-group" style={{ gridColumn: "span 2" }}>
+              <label>Password</label>
+              <input type="password" value={acc.smtp.password} onChange={e => set("smtp.password", e.target.value)} placeholder="Leave blank to use IMAP password" />
+            </div>
+          </div>
+
+          {testStatus && (
+            <Alert type={testStatus.type} message={testStatus.message} onClose={() => setTestStatus(null)} />
+          )}
+
+          <div className="btn-group" style={{ marginTop: "20px" }}>
+            <button type="submit" className="btn btn-primary">Save Account</button>
+            <button type="button" className="btn btn-success" onClick={handleTest} disabled={testing}>
+              {testing ? "Testing…" : "Test Connection"}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
+          </div>
+        </form>
+      );
+    }
+
+    // ─── Account Card ──────────────────────────────────────────────────────────
+    function AccountCard({ account, onEdit, onDelete }) {
+      return (
+        <div className="card">
+          <div className="account-header">
+            <div>
+              <div className="account-name">{account.name}</div>
+              <div className="account-meta">
+                IMAP: {account.imap.host}:{account.imap.port}
+                &nbsp;·&nbsp;
+                SMTP: {account.smtp.host || "—"}:{account.smtp.port}
+                &nbsp;·&nbsp;
+                Archive: <em>{account.archive_folder || "Archive"}</em>
+              </div>
+            </div>
+            <div className="btn-group">
+              {account.imap.tls
+                ? <span className="badge badge-green">TLS</span>
+                : account.imap.tls === false && <span className="badge badge-gray">No TLS</span>
+              }
+              <button className="btn btn-secondary" onClick={() => onEdit(account)}>Edit</button>
+              <button className="btn btn-danger" onClick={() => onDelete(account.name)}>Delete</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── Main App ──────────────────────────────────────────────────────────────
+    function App() {
+      const [accounts, setAccounts] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [saving, setSaving] = useState(false);
+      const [alert, setAlert] = useState(null); // {type, message}
+      const [editingAccount, setEditingAccount] = useState(null); // null | account obj
+      const [addingAccount, setAddingAccount] = useState(false);
+
+      const showAlert = (type, message) => {
+        setAlert({ type, message });
+        if (type === "success") setTimeout(() => setAlert(null), 4000);
+      };
+
+      useEffect(() => {
+        fetch("/api/config")
+          .then(r => r.json())
+          .then(data => {
+            setAccounts(data.accounts || []);
+            setLoading(false);
+          })
+          .catch(err => {
+            showAlert("error", `Failed to load config: ${err.message}`);
+            setLoading(false);
+          });
+      }, []);
+
+      const handleSaveAll = async () => {
+        setSaving(true);
+        try {
+          const res = await fetch("/api/config", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accounts }),
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text);
+          }
+          const data = await res.json();
+          showAlert("success", data.message || "Config saved");
+        } catch (e) {
+          showAlert("error", `Save failed: ${e.message}`);
+        } finally {
+          setSaving(false);
+        }
+      };
+
+      const handleAddAccount = (acc) => {
+        setAccounts(prev => {
+          // Prevent duplicate names.
+          const exists = prev.some(a => a.name === acc.name);
+          if (exists) return prev.map(a => a.name === acc.name ? acc : a);
+          return [...prev, acc];
+        });
+        setAddingAccount(false);
+        showAlert("info", `Account "${acc.name}" added. Click "Save Config" to persist.`);
+      };
+
+      const handleEditAccount = (acc) => {
+        setAccounts(prev => prev.map(a => a.name === acc.name ? acc : a));
+        setEditingAccount(null);
+        showAlert("info", `Account "${acc.name}" updated. Click "Save Config" to persist.`);
+      };
+
+      const handleDeleteAccount = (name) => {
+        if (!window.confirm(`Delete account "${name}"?`)) return;
+        setAccounts(prev => prev.filter(a => a.name !== name));
+        showAlert("info", `Account "${name}" removed. Click "Save Config" to persist.`);
+      };
+
+      return (
+        <div className="container">
+          <div className="top-bar">
+            <div>
+              <h1>MCP IMAP Configuration</h1>
+              <p className="subtitle">Manage email accounts for your MCP IMAP server</p>
+            </div>
+            <div className="btn-group">
+              <button className="btn btn-primary" onClick={handleSaveAll} disabled={saving}>
+                {saving ? "Saving…" : "Save Config"}
+              </button>
+              <button className="btn btn-secondary" onClick={() => { setAddingAccount(true); setEditingAccount(null); }}>
+                + Add Account
+              </button>
+            </div>
+          </div>
+
+          {alert && (
+            <Alert type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
+          )}
+
+          {addingAccount && (
+            <div className="card">
+              <h2>New Account</h2>
+              <AccountForm
+                initial={DEFAULT_ACCOUNT}
+                onSave={handleAddAccount}
+                onCancel={() => setAddingAccount(false)}
+              />
+            </div>
+          )}
+
+          {editingAccount && (
+            <div className="card">
+              <h2>Edit: {editingAccount.name}</h2>
+              <AccountForm
+                initial={editingAccount}
+                onSave={handleEditAccount}
+                onCancel={() => setEditingAccount(null)}
+              />
+            </div>
+          )}
+
+          {loading ? (
+            <div className="card">
+              <p style={{ color: "#9ca3af", textAlign: "center" }}>Loading…</p>
+            </div>
+          ) : accounts.length === 0 && !addingAccount ? (
+            <div className="card">
+              <div className="empty-state">
+                <p>No accounts configured yet.</p>
+                <button className="btn btn-primary" onClick={() => setAddingAccount(true)}>+ Add your first account</button>
+              </div>
+            </div>
+          ) : (
+            accounts.map(acc => (
+              editingAccount && editingAccount.name === acc.name ? null : (
+                <AccountCard
+                  key={acc.name}
+                  account={acc}
+                  onEdit={acc => { setEditingAccount(deepClone(acc)); setAddingAccount(false); }}
+                  onDelete={handleDeleteAccount}
+                />
+              )
+            ))
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
